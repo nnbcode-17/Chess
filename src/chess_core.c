@@ -1,3 +1,7 @@
+#include <ctype.h>
+#include <stdint.h>
+#include <string.h>
+#include <assert.h>
 #include "../include/chess_core.h"
 
 GameState init_game()
@@ -8,9 +12,10 @@ GameState init_game()
 
 GameState str_to_board(const char *fen)
 {
-	GameState game = {.rank = 8, .col = 8};
+	GameState game = {};
+	size_t i;
 
-	for (size_t i = 0; *fen && *fen != ' '; fen++){
+	for (i = 0; *fen && *fen != ' '; fen++){
 		int16_t skip_count = *fen - '0';
 		if (skip_count > 0 && skip_count<= 8) {
 			for (size_t k = 0; k < skip_count; k++, i++){
@@ -21,9 +26,18 @@ GameState str_to_board(const char *fen)
 		else if (*fen == '/'){
 			continue;
 		}
+		if (*fen == 'K'){
+			size_t rank = i / RANK, col = i % COL;
+			game.w_king_pos[0] = 'a' + col, game.w_king_pos[1] = '8' - rank, game.w_king_pos[2] = '\0';
+		}
+		else if (*fen == 'k'){
+			size_t rank = i / RANK, col = i % COL;
+			game.b_king_pos[0] = 'a' + col, game.b_king_pos[1] = '8' - rank, game.b_king_pos[2] = '\0';
+		}
 		game.board[i] = *fen;
 		i++;
 	}
+	assert(i == RANK*COL);
 
 	fen++;
 	assert(*fen == 'w' || *fen == 'b');
@@ -58,8 +72,8 @@ GameState str_to_board(const char *fen)
 
 void print_board(const GameState *game)
 {
-	for (int i = 0; i < game->rank*game->col; i++){
-		if (i != 0 && i % game->col == 0) puts("");
+	for (int i = 0; i < RANK*COL; i++){
+		if (i != 0 && i % COL == 0) puts("");
 		printf("%c ", game->board[i]);
 	}
 	puts("");
@@ -69,10 +83,10 @@ char idx_board(const GameState *game, const char *pos)
 {
 	int rank = '8' - pos[1];
 	int col = pos[0] - 'a';
-	int idx = game->rank*rank + col;
+	int idx = RANK*rank + col;
 
-	assert(rank>=0 && rank < game->rank);
-	assert(col >=0 && col < game->col);
+	assert(rank>= 0 && rank < RANK);
+	assert(col >=0 && col < COL);
 
 	return game->board[idx];
 }
@@ -81,9 +95,145 @@ void set_board(GameState *game, const char *pos, char val)
 {
 	int rank = '8' - pos[1];
 	int col = pos[0] - 'a';
-	int idx = game->rank*rank + col;
+	int idx = RANK*rank + col;
 
-	assert(rank>=0 && rank < game->rank);
-	assert(col >=0 && col < game->col);
+	assert(rank >= 0 && rank < RANK);
+	assert(col >=0 && col < COL);
 	game->board[idx] = val;
+}
+bool is_inbound(const char *pos)
+{
+	return (pos[0] - 'a' >= 0 && pos[0] - 'a' < 8) && (pos[1] - '0' > 0 && pos[1] - '0' <= 8);
+}
+
+bool is_enemy(const GameState *game, const char *pos)
+{
+	int ch = idx_board(game, pos);
+	if (game->turn) return islower(ch);
+	else return isupper(ch);
+}
+
+bool is_ally(const GameState *game, const char *pos)
+{
+	int ch = idx_board(game, pos);
+	if (game->turn) return isupper(ch);
+	else return islower(ch);
+}
+
+bool is_empty(const GameState *game, const char *pos)
+{
+	return idx_board(game, pos) == '.';
+}
+
+bool is_safe(const GameState *game, const char *pos)
+{
+	// Pawn check
+	int16_t dir = game->turn? 1 : -1;
+	int16_t step = 1;
+
+	for (size_t i = 0; i < 2; i++){
+		char buf[2] = {pos[0] + step, pos[1] + dir};
+
+		if (is_inbound(buf) && is_enemy(game, buf)){
+			char p = idx_board(game, buf);
+
+			if (p == 'p' || p ==  'P')
+				return false;
+		}
+		step = -step;
+	}
+
+	// Knight check
+	int16_t knight_offset[8][2] = { {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2} };
+	for (size_t i = 0; i < 8; i++) {
+		char buf[2] = {pos[0] + knight_offset[i][0], pos[1] + knight_offset[i][1]};
+
+		if (is_inbound(buf) && is_enemy(game, buf)){
+			char p = idx_board(game, buf);
+
+			if (p == 'n' || p == 'N')
+				return false;
+		}
+	}
+
+	// King, queen, bishop, rook checks
+	int16_t offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
+	for (size_t i = 0; i < 8; i++) {
+		char buf[2] = {pos[0] + offset[i][0], pos[1] + offset[i][1]};
+
+		if (is_inbound(buf) && is_enemy(game, buf)) {		// Checks if first move is enemy king
+			char p = idx_board(game, buf);
+
+			if (p == 'k' || p == 'K')
+				return false;
+		}
+
+		while( is_inbound(buf) && !is_ally(game, buf)) {
+			char p = idx_board(game, buf);
+			if ( i < 4 && is_enemy(game, buf) && (p == 'q' || p == 'Q' || p == 'r' || p == 'R'))			// For i < 4 if enemy is queen or rook returns not safe.
+				return false;
+			else if ( i >= 4 && is_enemy(game, buf) && (p == 'q' || p == 'Q' || p == 'b' || p == 'B'))		// For i >= 4 if enemy is queen or bishop returns not safe.
+				return false;
+			else if (is_enemy(game, buf)) break;															// If is an enemy but not enemy of search stops exploring path.
+
+			buf[0] += offset[i][0], buf[1] += offset[i][1];
+		}
+	}
+
+	return true;
+}
+
+void update_board(GameState *game, const char *from, const char *to)
+{
+	char move_flag = to[2];
+	char p = idx_board(game, from);
+	char captee = NONE;
+
+
+	if (move_flag == CAPT) {
+		captee = idx_board(game, to);
+		set_board(game, to, p);
+		set_board(game, from, EMPTY);
+	}
+	else if (move_flag == PASS) {
+		int16_t dir = game->turn? -1 : 1;
+		char captee_pos[2]; memcpy(captee_pos, to, 2); captee_pos[1] += dir;
+		set_board(game, to, p); set_board(game, from, EMPTY); set_board(game, captee_pos, EMPTY);
+
+	}
+	else if(move_flag == KCAST){
+		if (game->turn) {
+			set_board(game, "g1", 'K'); set_board(game, "f1", 'R');
+			set_board(game, "e1", EMPTY), set_board(game, "h1", EMPTY);
+			game->w_castling_kside = false; game->w_castling_qside = false;
+		}
+		else {
+			set_board(game, "g8", 'k'); set_board(game, "f8", 'r');
+			set_board(game, "e8", EMPTY), set_board(game, "h8", EMPTY);
+			game->b_castling_kside = false; game->b_castling_qside = false;
+		}
+	}
+	else if (move_flag == QCAST) {
+		if (game->turn) {
+			set_board(game, "b1", 'K'); set_board(game, "c1", 'R');
+			set_board(game, "e1", EMPTY), set_board(game, "a1", EMPTY);
+			game->w_castling_qside = false; game->w_castling_kside = false;
+
+		} else {
+			set_board(game, "b8", 'k'); set_board(game, "c8", 'r');
+			set_board(game, "e8", EMPTY), set_board(game, "a8", EMPTY);
+			game->b_castling_qside = false; game->b_castling_kside = false;
+		}
+	}
+	else {
+		set_board(game, to, p); set_board(game, from, EMPTY);
+
+	}
+	if (p == 'K') game->w_castling_qside = false, game->w_castling_kside = false, memcpy(game->w_king_pos, to, 2);
+	else if (p == 'k') game->b_castling_qside = false, game->b_castling_kside = false, memcpy(game->b_king_pos, to, 2);
+	else if (p == 'R' && from[0] == 'h')  game->w_castling_kside = false;
+	else if (p == 'R' && from[0] == 'a') game->w_castling_qside = false;
+	else if (p == 'r' && from[0] == 'h') game->b_castling_kside = false;
+	else if (p == 'r' && from[0] == 'a') game->b_castling_qside = false;
+	game->turn = !game->turn;
 }
