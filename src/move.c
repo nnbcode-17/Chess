@@ -235,3 +235,28 @@ size_t gen_moves(const GameState *game, const char *pos, char list[][4])
 
 	return size;
 }
+
+
+bool get_status(GameState *game)
+{
+	char *king = game->turn? game->w_king_pos : game->b_king_pos;
+
+	char buf[27][4];
+	int16_t count = 0;
+
+	for (size_t i = 0; i < RANK*COL; i++) {
+		char pos[2] = {'a' + i / RANK, '8' - i % COL};
+		if (is_ally(game, pos)) count += gen_moves(game, pos, buf);
+		if (count) return true;
+	}
+	if (!is_safe(game, king) && count == 0) {
+		game->winner = game->turn? 'b' : 'w';
+		return false;
+	}
+	else if (is_safe(game, king) && count == 0){
+		game->winner = 'd';
+		return false;
+	}
+
+	return true;
+}

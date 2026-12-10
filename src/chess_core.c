@@ -12,7 +12,7 @@ GameState init_game()
 
 GameState str_to_board(const char *fen)
 {
-	GameState game = {};
+	GameState game = {.winner = NONE};
 	size_t i;
 
 	for (i = 0; *fen && *fen != ' '; fen++){
@@ -237,3 +237,4 @@ void update_board(GameState *game, const char *from, const char *to)
 	else if (p == 'r' && from[0] == 'a') game->b_castling_qside = false;
 	game->turn = !game->turn;
 }
+

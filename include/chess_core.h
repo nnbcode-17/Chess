@@ -21,7 +21,7 @@ typedef struct {
 	bool turn;										// True -> white, false -> black
 	bool b_castling_kside, b_castling_qside;		// Black castling rights
 	bool w_castling_kside, w_castling_qside;		// White castling rights
-	char w_king_pos[3], b_king_pos[3];
+	char w_king_pos[3], b_king_pos[3], winner;
 }GameState;
 
 GameState init_game();
