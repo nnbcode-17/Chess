@@ -19,7 +19,7 @@ GameState str_to_board(const char *fen)
 		int16_t skip_count = *fen - '0';
 		if (skip_count > 0 && skip_count<= 8) {
 			for (size_t k = 0; k < skip_count; k++, i++){
-				game.board[i] = '.';
+				game.board[i] = EMPTY;
 			}
 			continue;
 		}
@@ -72,11 +72,15 @@ GameState str_to_board(const char *fen)
 
 void print_board(const GameState *game)
 {
-	for (int i = 0; i < RANK*COL; i++){
-		if (i != 0 && i % COL == 0) puts("");
-		printf("%c ", game->board[i]);
+	for (size_t i = 0; i < RANK*COL + 8; i++) {
+		char rank = '8' - i / RANK;
+		char col = 'a' + i % COL;
+
+		if (i % COL == 0 ) printf("\n%c\t", rank > '0'? rank : '\n');
+		if (i < RANK*COL) printf("%c ", game->board[i]);
+		if (i >= RANK*COL) printf("%c ", col);
 	}
-	puts("");
+	printf("\n\n");
 }
 
 char idx_board(const GameState *game, const char *pos)
@@ -122,7 +126,7 @@ bool is_ally(const GameState *game, const char *pos)
 
 bool is_empty(const GameState *game, const char *pos)
 {
-	return idx_board(game, pos) == '.';
+	return idx_board(game, pos) == EMPTY;
 }
 
 bool is_safe(const GameState *game, const char *pos)
