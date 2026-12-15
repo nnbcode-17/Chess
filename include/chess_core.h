@@ -35,5 +35,7 @@ bool is_ally(const GameState *game, const char *pos);
 bool is_empty(const GameState *game, const char *pos);
 bool is_safe(const GameState *game, const char *pos);
 void update_board(GameState *game, const char *from, const char* to);			// move = "from:to"
+void tui_print(const GameState *game, const char moves[][4], size_t size);
+bool valid_format(char *input);
 
 #endif // CHESS_CORE_H

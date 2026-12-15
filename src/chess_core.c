@@ -242,3 +242,39 @@ void update_board(GameState *game, const char *from, const char *to)
 	game->turn = !game->turn;
 }
 
+bool valid_format(char *input)
+{
+	return isalpha(input[0]) && isdigit(input[1]) && is_inbound(input);
+}
+
+void tui_print(const GameState *game, const char moves[][4], size_t size)
+{
+	for (size_t i = 0; i < RANK*COL + 8; i++) {
+		char rank = '8' - i / RANK;
+		char col = 'a' + i % COL;
+
+		if (i % COL == 0 ) printf("\n%c   ", rank > '0'? rank : '\n');
+		if (i < RANK*COL) {
+			bool flag = false;
+			for (size_t j = 0; j < size; j++) {
+				if (moves[j][0] == col && moves[j][1] == rank && (moves[j][2] == NONE || moves[j][2] == PASS)) {
+					printf("\033[32mx \033[m"); flag = true; break;
+				}
+				else if (moves[j][0] == col && moves[j][1] == rank && moves[j][2] == CAPT) {
+					printf("\033[31m%c \033[m", islower(game->board[i])?game->board[i] - 32 : game->board[i]); flag = true; break;
+				}
+				else if (moves[j][0] == col && moves[j][1] == rank && (moves[j][2] == KCAST || moves[j][2] == QCAST)) {
+					printf("\033[32mC \033[m"); flag = true; break;
+				}
+			}
+			if (!flag && islower(game->board[i]))
+				printf("\033[35m%c \033[m", game->board[i] - 32);
+			else if (!flag)
+				printf("%c ", game->board[i]);
+
+		}
+		if (i >= RANK*COL) printf("%c%c ", i == RANK*COL? ' ': '\0', col - 32);
+
+	}
+	printf("\n\n");
+}
