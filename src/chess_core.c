@@ -258,7 +258,7 @@ void tui_print(const GameState *game, const char moves[][4], size_t size)
 			bool flag = false;
 			for (size_t j = 0; j < size; j++) {
 				if (moves[j][0] == col && moves[j][1] == rank && (moves[j][2] == NONE || moves[j][2] == PASS)) {
-					printf("\033[32mx \033[m"); flag = true; break;
+					printf("\033[96mx \033[m"); flag = true; break;
 				}
 				else if (moves[j][0] == col && moves[j][1] == rank && moves[j][2] == CAPT) {
 					printf("\033[31m%c \033[m", islower(game->board[i])?game->board[i] - 32 : game->board[i]); flag = true; break;
