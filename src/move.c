@@ -27,7 +27,6 @@ size_t gen_pawn(const GameState *game, const char *pos, char list[][4])
 		else if (i == 1 && is_home_rank && is_inbound(buf) && is_empty(game, buf)){
 			memcpy(list[size], buf, 2); list[size][2] = NONE; list[size][3] = '\0';
 			size += 1;
-			is_home_rank = false;
 		}
 		else if (i > 1 && i < 4 && is_inbound(buf) && is_enemy(game, buf)){
 			memcpy(list[size], buf, 2); list[size][2] = CAPT; list[size][3] = '\0';
@@ -45,7 +44,9 @@ size_t gen_pawn(const GameState *game, const char *pos, char list[][4])
 				}
 			}
 		}
+		is_home_rank = is_home_rank && is_inbound(buf) && is_empty(game, buf);
 	}
+
 	return size;
 }
 
