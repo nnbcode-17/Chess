@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #define RANK 8
 #define COL 8
@@ -14,6 +15,12 @@
 #define PASS '%'		// En passent capture move
 #define KCAST '>'		// Kingside castling
 #define QCAST '<'		// Queenside castling
+
+// Flags for terminal user inputs
+#define PAIR 2
+#define SOLO 1
+#define SEL 0
+#define QUIT -9
 
 
 typedef struct {
@@ -37,5 +44,6 @@ bool is_safe(const GameState *game, const char *pos);
 void update_board(GameState *game, const char *from, const char* to);			// move = "from:to"
 void tui_print(const GameState *game, const char moves[][4], size_t size);
 bool valid_format(char *input);
-
+int16_t get_input(char *frm, char *to);
+int16_t get_move_idx(char *move, char list[][4], int16_t s);
 #endif // CHESS_CORE_H

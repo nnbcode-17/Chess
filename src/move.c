@@ -1,6 +1,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "../include/move.h"
 
 size_t gen_pawn(const GameState *game, const char *pos, char list[][4])
@@ -236,8 +237,7 @@ size_t gen_moves(const GameState *game, const char *pos, char list[][4])
 	return size;
 }
 
-
-bool get_status(GameState *game)
+bool is_ongoing(GameState *game)
 {
 	char *king = game->turn? game->w_king_pos : game->b_king_pos;
 
@@ -259,4 +259,37 @@ bool get_status(GameState *game)
 	}
 
 	return true;
+}
+
+void rand_move(const GameState *g, char *move)
+{
+	int16_t piece_positions[16];
+	int16_t c = 0;
+
+	for (size_t i = 0; c < 16 && i < 64; i++) {
+		if (islower(g->board[i])) {
+			piece_positions[c] = i;
+			c++;
+		}
+	}
+
+	char buf[27][4];
+	int16_t s = 0;
+
+	while (c > 0) {
+		int16_t piece_idx = rand() % c;
+		int16_t board_idx = piece_positions[piece_idx];
+		char pos[2]  = {'a' + (board_idx % COL), '8' - (board_idx / RANK)};
+		s = gen_moves(g, pos, buf);
+
+		if (s) {
+			int16_t move_idx = rand() % s;
+			memcpy(move, pos, 2), memcpy(move+2, buf[move_idx], 4);
+			break;
+		}
+		else {
+			piece_positions[piece_idx] = piece_positions[c-1];
+			c--;
+		}
+	}
 }

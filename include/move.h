@@ -12,5 +12,6 @@ size_t gen_queen(const GameState *game, const char *pos, char list[][4]);
 size_t gen_king(const GameState *game, const char *pos, char list[][4]);
 size_t filter_moves(const GameState *game, const char *pos, char list[][4], int16_t size);
 size_t gen_moves(const GameState *game, const char *pos, char list[][4]);
-bool get_status(GameState *game);
+bool is_ongoing(GameState *game);
+void rand_move(const GameState *g, char *move);
 #endif //MOVE_GEN_H

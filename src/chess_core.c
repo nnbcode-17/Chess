@@ -191,6 +191,7 @@ void update_board(GameState *game, const char *from, const char *to)
 {
 	char move_flag = to[2];
 	char p = idx_board(game, from);
+	if ((p == 'p' || p == 'P') && (to[1] == '1' || to[1] == '8')) p += 1;
 	char captee = NONE;
 
 
@@ -231,7 +232,6 @@ void update_board(GameState *game, const char *from, const char *to)
 	}
 	else {
 		set_board(game, to, p); set_board(game, from, EMPTY);
-
 	}
 	if (p == 'K') game->w_castling_qside = false, game->w_castling_kside = false, memcpy(game->w_king_pos, to, 2);
 	else if (p == 'k') game->b_castling_qside = false, game->b_castling_kside = false, memcpy(game->b_king_pos, to, 2);
@@ -278,3 +278,38 @@ void tui_print(const GameState *game, const char moves[][4], size_t size)
 	}
 	printf("\n\n");
 }
+
+int16_t get_input(char *frm, char *to)
+{
+	int16_t size = 16;
+	char input[size];
+	printf("Enter move or Cell '(from,to)'\n\033[34m-> \033[m");
+	fgets(input, size, stdin);
+	printf("\033[A\033[2K\n\033[14A");
+
+	if (input[0] == 'q') return QUIT;
+
+	if (valid_format(input) && valid_format(input + 3)) {
+		memcpy(frm, input, 2), memcpy(to, input+3, 2);
+		return PAIR;
+	}
+	else if (valid_format(input) && frm[0] != '\0') {
+		memcpy(to, input, 2);
+		return SOLO;
+	}
+	else if (valid_format(input)) {
+		memcpy(frm, input, 2);
+		return SEL;
+	}
+	return -1;
+}
+
+
+int16_t get_move_idx(char *move, char list[][4], int16_t s)
+{
+	for (size_t i = 0; i < s; i++) {
+		if (move[0] == list[i][0] && move[1] == list[i][1]) return i;
+	}
+	return -1;
+}
+
