@@ -44,6 +44,7 @@ bool is_safe(const GameState *game, const char *pos);
 void update_board(GameState *game, const char *from, const char* to);			// move = "from:to"
 void tui_print(const GameState *game, const char moves[][4], size_t size);
 bool valid_format(char *input);
-int16_t get_input(char *frm, char *to);
-int16_t get_move_idx(char *move, char list[][4], int16_t s);
+int32_t get_input(char *frm, char *to);
+int32_t get_move_idx(char *move, char list[][4], int32_t s);
+int32_t get_all_pieces(const GameState *g, int32_t *piece_buf, bool color);
 #endif // CHESS_CORE_H

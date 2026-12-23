@@ -16,7 +16,7 @@ GameState str_to_board(const char *fen)
 	size_t i;
 
 	for (i = 0; *fen && *fen != ' '; fen++){
-		int16_t skip_count = *fen - '0';
+		int32_t skip_count = *fen - '0';
 		if (skip_count > 0 && skip_count<= 8) {
 			for (size_t k = 0; k < skip_count; k++, i++){
 				game.board[i] = EMPTY;
@@ -132,8 +132,8 @@ bool is_empty(const GameState *game, const char *pos)
 bool is_safe(const GameState *game, const char *pos)
 {
 	// Pawn check
-	int16_t dir = game->turn? 1 : -1;
-	int16_t step = 1;
+	int32_t dir = game->turn? 1 : -1;
+	int32_t step = 1;
 
 	for (size_t i = 0; i < 2; i++){
 		char buf[2] = {pos[0] + step, pos[1] + dir};
@@ -148,7 +148,7 @@ bool is_safe(const GameState *game, const char *pos)
 	}
 
 	// Knight check
-	int16_t knight_offset[8][2] = { {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2} };
+	int32_t knight_offset[8][2] = { {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2} };
 	for (size_t i = 0; i < 8; i++) {
 		char buf[2] = {pos[0] + knight_offset[i][0], pos[1] + knight_offset[i][1]};
 
@@ -161,7 +161,7 @@ bool is_safe(const GameState *game, const char *pos)
 	}
 
 	// King, queen, bishop, rook checks
-	int16_t offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
+	int32_t offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
 	for (size_t i = 0; i < 8; i++) {
 		char buf[2] = {pos[0] + offset[i][0], pos[1] + offset[i][1]};
 
@@ -201,7 +201,7 @@ void update_board(GameState *game, const char *from, const char *to)
 		set_board(game, from, EMPTY);
 	}
 	else if (move_flag == PASS) {
-		int16_t dir = game->turn? -1 : 1;
+		int32_t dir = game->turn? -1 : 1;
 		char captee_pos[2]; memcpy(captee_pos, to, 2); captee_pos[1] += dir;
 		set_board(game, to, p); set_board(game, from, EMPTY); set_board(game, captee_pos, EMPTY);
 
@@ -279,9 +279,9 @@ void tui_print(const GameState *game, const char moves[][4], size_t size)
 	printf("\n\n");
 }
 
-int16_t get_input(char *frm, char *to)
+int32_t get_input(char *frm, char *to)
 {
-	int16_t size = 16;
+	int32_t size = 16;
 	char input[size];
 	printf("Enter move or Cell '(from,to)'\n\033[34m-> \033[m");
 	fgets(input, size, stdin);
@@ -305,7 +305,7 @@ int16_t get_input(char *frm, char *to)
 }
 
 
-int16_t get_move_idx(char *move, char list[][4], int16_t s)
+int32_t get_move_idx(char *move, char list[][4], int32_t s)
 {
 	for (size_t i = 0; i < s; i++) {
 		if (move[0] == list[i][0] && move[1] == list[i][1]) return i;
@@ -313,3 +313,16 @@ int16_t get_move_idx(char *move, char list[][4], int16_t s)
 	return -1;
 }
 
+int32_t get_all_pieces(const GameState *g, int32_t *piece_buf, bool color)
+{
+	int (*is_target)(int);
+	is_target = color == WHITE? isupper : islower;
+	int32_t count = 0;
+
+	for (size_t i = 0; i < RANK*COL; i++) {
+		if (is_target(g->board[i]))
+			piece_buf[count++] = i;
+	}
+
+	return count;
+}

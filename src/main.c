@@ -15,12 +15,12 @@ int main(void)
 	while(is_ongoing(&g)) {
 
 		if (g.turn) {
-			int16_t input_flag = get_input(frm, to);
+			int32_t input_flag = get_input(frm, to);
 			if (input_flag == QUIT) break;
 
 			if (input_flag == PAIR) {
 				len = gen_moves(&g, frm, buf);
-				int16_t idx = get_move_idx(to, buf, len);
+				int32_t idx = get_move_idx(to, buf, len);
 
 				if (idx != -1) {
 					update_board(&g, frm, buf[idx]);
@@ -32,7 +32,7 @@ int main(void)
 				len = gen_moves(&g, frm, buf);
 			}
 			else if (input_flag == SOLO) {
-				int16_t idx = get_move_idx(to, buf, len);
+				int32_t idx = get_move_idx(to, buf, len);
 
 				if (idx != -1) {
 					update_board(&g, frm, buf[idx]);
