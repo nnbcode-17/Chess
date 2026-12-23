@@ -9,7 +9,7 @@ int main(void)
 	srand(time(NULL));
 	GameState g = init_game();
 	size_t len = 0;
-	char buf[27][4], frm[2], to[2];
+	char buf[27][4], frm[3], to[3];
 	tui_print(&g, buf, len);
 
 	while(is_ongoing(&g)) {
@@ -28,7 +28,7 @@ int main(void)
 				}
 			}
 			else if (input_flag == SOLO && is_ally(&g, to)) {
-				memcpy(frm, to, 2);
+				strcpy(frm, to);
 				len = gen_moves(&g, frm, buf);
 			}
 			else if (input_flag == SOLO) {

@@ -163,7 +163,7 @@ bool is_safe(const GameState *game, const char *pos)
 	// King, queen, bishop, rook checks
 	int32_t offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
 	for (size_t i = 0; i < 8; i++) {
-		char buf[2] = {pos[0] + offset[i][0], pos[1] + offset[i][1]};
+		char buf[3] = {pos[0] + offset[i][0], pos[1] + offset[i][1]};
 
 		if (is_inbound(buf) && is_enemy(game, buf)) {		// Checks if first move is enemy king
 			char p = idx_board(game, buf);
@@ -202,7 +202,7 @@ void update_board(GameState *game, const char *from, const char *to)
 	}
 	else if (move_flag == PASS) {
 		int32_t dir = game->turn? -1 : 1;
-		char captee_pos[2]; memcpy(captee_pos, to, 2); captee_pos[1] += dir;
+		char captee_pos[3]; strcpy(captee_pos, to); captee_pos[1] += dir;
 		set_board(game, to, p); set_board(game, from, EMPTY); set_board(game, captee_pos, EMPTY);
 
 	}
@@ -233,8 +233,8 @@ void update_board(GameState *game, const char *from, const char *to)
 	else {
 		set_board(game, to, p); set_board(game, from, EMPTY);
 	}
-	if (p == 'K') game->w_castling_qside = false, game->w_castling_kside = false, memcpy(game->w_king_pos, to, 2);
-	else if (p == 'k') game->b_castling_qside = false, game->b_castling_kside = false, memcpy(game->b_king_pos, to, 2);
+	if (p == 'K') game->w_castling_qside = false, game->w_castling_kside = false, strncpy(game->w_king_pos, to,2);
+	else if (p == 'k') game->b_castling_qside = false, game->b_castling_kside = false, strncpy(game->b_king_pos, to, 2);
 	else if (p == 'R' && from[0] == 'h')  game->w_castling_kside = false;
 	else if (p == 'R' && from[0] == 'a') game->w_castling_qside = false;
 	else if (p == 'r' && from[0] == 'h') game->b_castling_kside = false;
