@@ -53,5 +53,7 @@ int main(void)
 		} // Random Move
 	}
 
+	printf("\nWinner %c\n", g.winner);
+
 	return 0;
 }

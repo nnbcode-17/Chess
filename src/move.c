@@ -228,13 +228,10 @@ bool is_ongoing(GameState *game)
 	char *king = game->turn? game->w_king_pos : game->b_king_pos;
 
 	char buf[27][4];
-	int32_t pieces[16];
-	int32_t p_size = get_all_pieces(game, pieces, game->turn);
 	int32_t count = 0;
 
-	for (size_t i = 0; i < p_size; i++) {
-		int32_t idx = pieces[i];
-		char pos[4] = {'a' + idx / RANK, '8' - idx % COL};
+	for (size_t i = 0; i < RANK*COL; i++) {
+		char pos[4] = {'a' + i / RANK, '8' - i % COL};
 		if (is_ally(game, pos)) count += gen_moves(game, pos, buf);
 		if (count) return true;
 	}
