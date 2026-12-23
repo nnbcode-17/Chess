@@ -18,16 +18,16 @@ size_t gen_pawn(const GameState *game, const char *pos, char list[][4])
 	int32_t pawn_offset[6][2]  = { {0,dir}, {0, 2*dir}, {1, dir}, {-1, dir}, {-1,0}, {1,0} };
 
 	for (size_t i = 0; i < 6; i++){
-		char buf[3] = {pos[0] + pawn_offset[i][0], pos[1] + pawn_offset[i][1]};
+		char buf[4] = {pos[0] + pawn_offset[i][0], pos[1] + pawn_offset[i][1]};
 
 		if (i == 0 && is_inbound(buf) && is_empty(game, buf)){
-			list[size][2] = NONE; strcpy(list[size++], buf);
+			 buf[2] = NONE; strcpy(list[size++], buf); 
 		}
 		else if (i == 1 && is_home_rank && is_inbound(buf) && is_empty(game, buf)){
-			list[size][2] = NONE; strcpy(list[size++], buf);
+			 buf[2] = NONE; strcpy(list[size++], buf); 
 		}
 		else if (i > 1 && i < 4 && is_inbound(buf) && is_enemy(game, buf)){
-			list[size][2] = CAPT; strcpy(list[size++], buf);
+			 buf[2] = CAPT; strcpy(list[size++], buf); 
 		}
 		else if (i >= 4 && is_passent && is_inbound(buf)) {
 			char ch = idx_board(game, buf);
@@ -36,7 +36,7 @@ size_t gen_pawn(const GameState *game, const char *pos, char list[][4])
 				buf[1] += dir;
 
 				if (is_inbound(buf) && is_empty(game, buf)){
-					list[size][2] = PASS; strcpy(list[size++], buf);
+					 buf[2] = PASS; strcpy(list[size++], buf); 
 				}
 			}
 		}
@@ -55,13 +55,13 @@ size_t gen_knight(const GameState *game, const char *pos, char list[][4])
 	int32_t knight_offset[8][2] = { {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2} };
 
 	for (size_t i = 0; i < 8; i++) {
-		char buf[3] = {pos[0] + knight_offset[i][0], pos[1] + knight_offset[i][1]};
+		char buf[4] = {pos[0] + knight_offset[i][0], pos[1] + knight_offset[i][1]};
 		
 		if(is_inbound(buf) && is_empty(game, buf)){
-			list[size][2] = NONE; strcpy(list[size++], buf);
+			 buf[2] = NONE; strcpy(list[size++], buf); 
 		}
 		else if (is_inbound(buf) && is_enemy(game, buf)){
-			list[size][2] = CAPT; strcpy(list[size++], buf);
+			 buf[2] = CAPT; strcpy(list[size++], buf); 
 		}
 	}
 
@@ -77,14 +77,14 @@ size_t gen_rook(const GameState *game, const char *pos, char list[][4])
 	int32_t rook_offset[4][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0} };
 
 	for (size_t i = 0; i < 4; i++) {
-		char buf[3] = {pos[0] + rook_offset[i][0], pos[1] + rook_offset[i][1]};
+		char buf[4] = {pos[0] + rook_offset[i][0], pos[1] + rook_offset[i][1]};
 
 		while( is_inbound(buf) && !is_ally(game, buf)){
 			if (is_empty(game, buf)){
-				list[size][2] = NONE; strcpy(list[size++], buf);
+				 buf[2] = NONE; strcpy(list[size++], buf); 
 			}
 			else if (is_enemy(game, buf)){
-				list[size][2] = CAPT; strcpy(list[size++], buf);
+				 buf[2] = CAPT; strcpy(list[size++], buf); 
 			break;
 			}
 
@@ -104,14 +104,14 @@ size_t gen_bishop(const GameState *game, const char *pos, char list[][4])
 	int32_t rook_offset[4][2] = { {1, 1}, {1, -1}, {-1, 1}, {-1, -1} };
 
 	for (size_t i = 0; i < 4; i++) {
-		char buf[3] = {pos[0] + rook_offset[i][0], pos[1] + rook_offset[i][1]};
+		char buf[4] = {pos[0] + rook_offset[i][0], pos[1] + rook_offset[i][1]};
 
 		while( is_inbound(buf) && !is_ally(game, buf)){
 			if (is_empty(game, buf)){
-				list[size][2] = NONE; strcpy(list[size++], buf);
+				 buf[2] = NONE; strcpy(list[size++], buf); 
 			}
 			else if (is_enemy(game, buf)){
-				list[size][2] = CAPT; strcpy(list[size++], buf);
+				 buf[2] = CAPT; strcpy(list[size++], buf); 
 			break;
 			}
 
@@ -131,14 +131,14 @@ size_t gen_queen(const GameState *game, const char *pos, char list[][4])
 	int32_t queen_offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
 
 	for (size_t i = 0; i < 8; i++) {
-		char buf[3] = {pos[0] + queen_offset[i][0], pos[1] + queen_offset[i][1]};
+		char buf[4] = {pos[0] + queen_offset[i][0], pos[1] + queen_offset[i][1]};
 
 		while( is_inbound(buf) && !is_ally(game, buf)){
 			if (is_empty(game, buf)){
-				list[size][2] = NONE; strcpy(list[size++], buf);
+				 buf[2] = NONE; strcpy(list[size++], buf); 
 			}
 			else if (is_enemy(game, buf)){
-				list[size][2] = CAPT; strcpy(list[size++], buf);
+				 buf[2] = CAPT; strcpy(list[size++], buf); 
 				break;
 			}
 
@@ -158,30 +158,30 @@ size_t gen_king(const GameState *game, const char *pos, char list[][4])
 	int32_t king_offset[8][2] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  };
 
 	for (size_t i = 0; i < 8; i++) {
-		char buf[3] = {pos[0] + king_offset[i][0], pos[1] + king_offset[i][1]};
+		char buf[4] = {pos[0] + king_offset[i][0], pos[1] + king_offset[i][1]};
 
 		if (is_inbound(buf) && is_empty(game, buf)){
-		 list[size][2] = NONE; strcpy(list[size++], buf);
+		  buf[2] = NONE; strcpy(list[size++], buf); 
 		}
 		else if (is_inbound(buf) && is_enemy(game, buf)){
-		 list[size][2] = CAPT; strcpy(list[size++], buf);
+			buf[2] = CAPT; strcpy(list[size++], buf); 
 		}
 	}
 
 	if (game->turn) {
 		if (game->w_castling_kside && is_empty(game, "f1") && is_empty(game, "g1") && is_safe(game, "f1") && is_safe(game, "g1")) {
-			 list[size][2] = KCAST; strcpy(list[size++], "g1");
+			strcpy(list[size], "g1"); list[size++][2] = KCAST;
 		}
 		if (game->w_castling_qside && is_empty(game, "d1") && is_empty(game, "c1") && is_empty(game, "b1") && is_safe(game, "d1") && is_safe(game, "c1") && is_safe(game, "b1")) {
-			 list[size][2] = QCAST; strcpy(list[size++], "b1");
+			strcpy(list[size], "b1"); list[size++][2] = QCAST;
 		}
 	}
 	else{
 		if (game->b_castling_kside && is_empty(game, "f8") && is_empty(game, "g8") && is_safe(game, "f8") && is_safe(game, "g8")) {
-			 list[size][2] = KCAST; strcpy(list[size++], "g8");
+			strcpy(list[size], "g8"); list[size++][2] = KCAST;
 		}
 		if (game->b_castling_qside && is_empty(game, "d8") && is_empty(game, "c8") && is_empty(game, "b8") && is_safe(game, "d8") && is_safe(game, "c8") && is_safe(game, "b8")) {
-			 list[size][2] = QCAST; strcpy(list[size++], "b8");
+			strcpy(list[size], "b8"); list[size++][2] = QCAST;
 		}
 	}
 	return size;
@@ -234,7 +234,7 @@ bool is_ongoing(GameState *game)
 
 	for (size_t i = 0; i < p_size; i++) {
 		int32_t idx = pieces[i];
-		char pos[3] = {'a' + idx / RANK, '8' - idx % COL};
+		char pos[4] = {'a' + idx / RANK, '8' - idx % COL};
 		if (is_ally(game, pos)) count += gen_moves(game, pos, buf);
 		if (count) return true;
 	}
@@ -253,15 +253,14 @@ bool is_ongoing(GameState *game)
 void rand_move(const GameState *g, char *move)
 {
 	int32_t piece_positions[16];
-	int32_t s = 0;
 	char buf[27][4];
 	int32_t c = get_all_pieces(g, piece_positions, BLACK);
 
 	while (c > 0) {
 		int32_t piece_idx = rand() % c;
 		int32_t board_idx = piece_positions[piece_idx];
-		char pos[3]  = {'a' + (board_idx % COL), '8' - (board_idx / RANK)};
-		s = gen_moves(g, pos, buf);
+		char pos[4]  = {'a' + (board_idx % COL), '8' - (board_idx / RANK)};
+		int32_t s =  gen_moves(g, pos, buf);
 
 		if (s) {
 			int32_t move_idx = rand() % s;
