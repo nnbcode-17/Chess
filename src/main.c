@@ -4,6 +4,24 @@
 #include <string.h>
 #include "../include/move.h"
 
+enum {
+	PAWN = 100,
+	KNIGHT = 300,
+	BISHOP = 350,
+	ROOK = 500,
+	QUEEN = 1000,
+	KING = 10000
+};
+
+int32_t static_eval(const GameState *game)
+{
+	int32_t w_pieces[16], b_pieces[16], result = 0;
+	int32_t w_size = get_all_pieces(game, w_pieces, WHITE);
+	int32_t b_size = get_all_pieces(game, b_pieces, BLACK);
+
+	return result;
+}
+
 int main(void)
 {
 	srand(time(NULL));
