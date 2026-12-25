@@ -2,17 +2,19 @@
 #define TYPES_H
 
 #include <stdint.h>
+#include <ctype.h>
 #include <assert.h>
 
-typedef int32_t i32;
-typedef int64_t i64;
-typedef uint32_t u32;
-typedef uint64_t u64;
+typedef int8_t i8;
 typedef uint8_t u8;
+typedef int32_t i32;
+typedef uint32_t u32;
+typedef int64_t i64;
+typedef uint64_t u64;
 
-enum { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING };
+enum PieceType: u8 { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING };
 
-enum {
+enum Pieces: u8 {
 	WPAWN = 'P',	 BPAWN = 'p',
 	WKNIGHT = 'N',	 BKNIGHT = 'n',
 	WBISHOP = 'B',	 BBISHOP = 'b',
@@ -22,34 +24,40 @@ enum {
 	EMPTY = '.'
 }; // Pieces
 
-enum {
-	WHITE, BLACK
+enum Color: u8 {
+	BLACK, WHITE
 }; // color
 
-enum {
-	BOARD_SIZE = 64, RANK = 8
+enum : u8 {
+	BOARD_SIZE = 64, RANK = 8, COL = 8
 };
 
-static inline u8 piece_type(u8 piece)
+static i8 piece_type(u8 piece)
 {
-	u8 foo = piece - 'A';
-	u8 type = 0;
+	i8 mod = 32, type = 0;
+	i8 alphabet_idx = piece % mod;
+	if (piece < 64) return -1;
 
-	switch (foo) {
-		case 15:
-		case 47: type = PAWN; break;
-		case 13:
-		case 46: type = KNIGHT; break;
-		case 1:
-		case 33: type = BISHOP; break;
-		case 17:
-		case 49: type = ROOK; break;
-		case 16:
-		case 48: type = QUEEN; break;
-		case 10:
-		case 42: type = KING; break;
+	switch (alphabet_idx) {
+		case 16: type = PAWN; break;
+		case 14: type = KNIGHT; break;
+		case 2:  type = BISHOP; break;
+		case 18: type = ROOK; break;
+		case 17: type = QUEEN; break;
+		case 11: type = KING; break;
 	}
 
 	return type;
 }
+
+static i8 piece_color(u8 piece)
+{
+	i8 mod = 64;
+	i8 color = piece % mod < 32? WHITE : BLACK;
+	if (piece < 64) return -1;
+
+	return color;
+}
+
+
 #endif // TYPES_H
